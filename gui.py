@@ -1,8 +1,4 @@
-"""Графический интерфейс приложения на основе tkinter.
-
-Обеспечивает регистрацию клиентов, добавление заказов, товаров,
-поиск, фильтрацию, сортировку, анализ данных и экспорт в CSV.
-"""
+"""Графический интерфейс приложения на tkinter."""
 
 from __future__ import annotations
 
@@ -16,14 +12,6 @@ from models import Customer, Order, Product
 
 
 class ShopApp:
-    """Главный класс графического интерфейса.
-
-    Parameters
-    ----------
-    root : tk.Tk
-        Корневое окно tkinter.
-    """
-
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Система учёта заказов")
@@ -37,7 +25,6 @@ class ShopApp:
     # ------------------------------------------------------------------ UI
 
     def _build_menu(self) -> None:
-        """Создать главное меню приложения."""
         menubar = tk.Menu(self.root)
 
         file_menu = tk.Menu(menubar, tearoff=0)
@@ -66,7 +53,6 @@ class ShopApp:
         self.root.config(menu=menubar)
 
     def _build_tabs(self) -> None:
-        """Создать вкладки интерфейса."""
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill="both", expand=True, padx=5, pady=5)
 
@@ -78,7 +64,6 @@ class ShopApp:
     # --- Вкладка клиентов ---
 
     def _build_customers_tab(self) -> None:
-        """Создать вкладку управления клиентами."""
         tab = ttk.Frame(self.notebook)
         self.notebook.add(tab, text="Клиенты")
 
@@ -125,7 +110,6 @@ class ShopApp:
     # --- Вкладка товаров ---
 
     def _build_products_tab(self) -> None:
-        """Создать вкладку управления товарами."""
         tab = ttk.Frame(self.notebook)
         self.notebook.add(tab, text="Товары")
 
@@ -158,7 +142,6 @@ class ShopApp:
     # --- Вкладка заказов ---
 
     def _build_orders_tab(self) -> None:
-        """Создать вкладку управления заказами."""
         tab = ttk.Frame(self.notebook)
         self.notebook.add(tab, text="Заказы")
 
@@ -267,7 +250,6 @@ class ShopApp:
     # --- Вкладка анализа ---
 
     def _build_analysis_tab(self) -> None:
-        """Создать вкладку анализа данных."""
         tab = ttk.Frame(self.notebook)
         self.notebook.add(tab, text="Анализ")
 
@@ -293,22 +275,6 @@ class ShopApp:
     # ------------------------------------------------------------------ helpers
 
     def _build_tree(self, parent, columns: tuple, widths: tuple):
-        """Создать дерево-таблицу с полосой прокрутки.
-
-        Parameters
-        ----------
-        parent : tk.Widget
-            Родительский виджет.
-        columns : tuple
-            Названия колонок.
-        widths : tuple
-            Ширины колонок.
-
-        Returns
-        -------
-        ttk.Treeview
-            Виджет таблицы.
-        """
         frame = ttk.Frame(parent)
         frame.pack(fill="both", expand=True, padx=10, pady=5)
         tree = ttk.Treeview(frame, columns=columns, show="headings")
@@ -322,17 +288,6 @@ class ShopApp:
         return tree
 
     def _safe(self, func, *args, **kwargs):
-        """Выполнить функцию с обработкой ошибок.
-
-        Parameters
-        ----------
-        func : callable
-            Вызываемая функция.
-        *args
-            Позиционные аргументы функции.
-        **kwargs
-            Именованные аргументы функции.
-        """
         try:
             return func(*args, **kwargs)
         except ValueError as exc:
@@ -341,13 +296,6 @@ class ShopApp:
             messagebox.showerror("Ошибка", f"Непредвиденная ошибка: {exc}")
 
     def _set_analysis_text(self, lines: list) -> None:
-        """Записать текстовый результат анализа в виджет.
-
-        Parameters
-        ----------
-        lines : list
-            Строки результата анализа.
-        """
         self.analysis_text.config(state="normal")
         self.analysis_text.delete("1.0", "end")
         self.analysis_text.insert("1.0", "\n".join(lines))
@@ -356,7 +304,6 @@ class ShopApp:
     # ------------------------------------------------------------------ данные
 
     def refresh_all(self) -> None:
-        """Обновить все вкладки с данными."""
         self.refresh_customers()
         self.refresh_products()
         self.refresh_orders()
@@ -364,7 +311,6 @@ class ShopApp:
     # --- Клиенты ---
 
     def add_customer(self) -> None:
-        """Добавить клиента из формы регистрации."""
         def do():
             customer = Customer(
                 self.cust_name.get(),
@@ -383,7 +329,6 @@ class ShopApp:
         self._safe(do)
 
     def update_customer(self) -> None:
-        """Обновить выбранного клиента из формы."""
         selection = self.customer_tree.selection()
         if not selection:
             messagebox.showwarning("Внимание", "Выберите клиента из списка")
@@ -406,7 +351,6 @@ class ShopApp:
         self._safe(do)
 
     def delete_customer(self) -> None:
-        """Удалить выбранного клиента."""
         selection = self.customer_tree.selection()
         if not selection:
             messagebox.showwarning("Внимание", "Выберите клиента из списка")
@@ -422,7 +366,6 @@ class ShopApp:
         self._safe(do)
 
     def refresh_customers(self) -> None:
-        """Обновить таблицу клиентов с учётом строки поиска."""
         for row in self.customer_tree.get_children():
             self.customer_tree.delete(row)
         query = self.cust_search.get()
@@ -437,7 +380,6 @@ class ShopApp:
     # --- Товары ---
 
     def add_product(self) -> None:
-        """Добавить товар из формы."""
         def do():
             product = Product(
                 self.prod_name.get(),
@@ -454,7 +396,6 @@ class ShopApp:
         self._safe(do)
 
     def update_product(self) -> None:
-        """Обновить выбранный товар."""
         selection = self.product_tree.selection()
         if not selection:
             messagebox.showwarning("Внимание", "Выберите товар из списка")
@@ -476,7 +417,6 @@ class ShopApp:
         self._safe(do)
 
     def refresh_products(self) -> None:
-        """Обновить таблицу товаров."""
         for row in self.product_tree.get_children():
             self.product_tree.delete(row)
         self.products = self.db.get_all_products()
@@ -493,7 +433,6 @@ class ShopApp:
     # --- Заказы ---
 
     def add_item_to_pending(self) -> None:
-        """Добавить выбранный товар в список позиций создаваемого заказа."""
         selection = self.product_var.get()
         if not selection:
             messagebox.showwarning("Внимание", "Выберите товар")
@@ -516,12 +455,10 @@ class ShopApp:
         )
 
     def clear_pending(self) -> None:
-        """Очистить список позиций создаваемого заказа."""
         self._pending_items.clear()
         self.order_items_list.delete(0, "end")
 
     def create_order(self) -> None:
-        """Создать заказ из выбранного клиента и накопленных позиций."""
         if not self._pending_items:
             messagebox.showwarning("Внимание", "Добавьте товары в заказ")
             return
@@ -546,7 +483,6 @@ class ShopApp:
         self._safe(do)
 
     def refresh_orders(self) -> None:
-        """Обновить таблицу заказов с учётом фильтров и сортировки."""
         for row in self.order_tree.get_children():
             self.order_tree.delete(row)
 
@@ -584,7 +520,6 @@ class ShopApp:
     # --- Анализ ---
 
     def show_top_customers(self) -> None:
-        """Показать топ клиентов по числу заказов."""
         def do():
             orders = self.db.get_all_orders()
             data = analysis.top_customers(orders)
@@ -601,7 +536,6 @@ class ShopApp:
         self._safe(do)
 
     def show_orders_dynamics(self) -> None:
-        """Показать динамику количества заказов."""
         def do():
             orders = self.db.get_all_orders()
             data = analysis.orders_by_date(orders)
@@ -622,7 +556,6 @@ class ShopApp:
         self._safe(do)
 
     def show_top_products(self) -> None:
-        """Показать топ товаров по продажам."""
         def do():
             orders = self.db.get_all_orders()
             data = analysis.top_products(orders)
@@ -639,7 +572,6 @@ class ShopApp:
         self._safe(do)
 
     def show_sales_by_category(self) -> None:
-        """Показать выручку по категориям."""
         def do():
             orders = self.db.get_all_orders()
             data = analysis.sales_by_category(orders)
@@ -658,7 +590,6 @@ class ShopApp:
         self._safe(do)
 
     def show_customer_graph(self) -> None:
-        """Показать граф связей клиентов."""
         def do():
             orders = self.db.get_all_orders()
             graph = analysis.build_customer_graph(orders)
@@ -676,7 +607,6 @@ class ShopApp:
     # --- Экспорт / импорт CSV ---
 
     def export_orders_csv(self) -> None:
-        """Экспортировать заказы в CSV-файл."""
         path = filedialog.asksaveasfilename(
             defaultextension=".csv", filetypes=[("CSV files", "*.csv")]
         )
@@ -690,7 +620,6 @@ class ShopApp:
         self._safe(do)
 
     def export_customers_csv(self) -> None:
-        """Экспортировать клиентов в CSV-файл."""
         path = filedialog.asksaveasfilename(
             defaultextension=".csv", filetypes=[("CSV files", "*.csv")]
         )
@@ -704,7 +633,6 @@ class ShopApp:
         self._safe(do)
 
     def export_products_csv(self) -> None:
-        """Экспортировать товары в CSV-файл."""
         path = filedialog.asksaveasfilename(
             defaultextension=".csv", filetypes=[("CSV files", "*.csv")]
         )
@@ -718,7 +646,6 @@ class ShopApp:
         self._safe(do)
 
     def import_csv(self) -> None:
-        """Импортировать данные из CSV-файла."""
         path = filedialog.askopenfilename(filetypes=[("CSV files", "*.csv")])
         if not path:
             return
@@ -732,7 +659,6 @@ class ShopApp:
 
 
 def run() -> None:
-    """Запустить графический интерфейс приложения."""
     root = tk.Tk()
     ShopApp(root)
     root.mainloop()

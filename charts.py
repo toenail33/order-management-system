@@ -1,3 +1,5 @@
+"""Отрисовка диаграмм на холсте tkinter."""
+
 from __future__ import annotations
 
 import math
@@ -6,7 +8,6 @@ from typing import List, Tuple
 
 from analysis import Graph
 
-# Палитра цветов для диаграмм.
 PALETTE = [
     "#4C72B0",
     "#DD8452",
@@ -23,24 +24,6 @@ FONT_LABEL = ("Arial", 10)
 
 
 def create_chart_window(root: tk.Widget, title: str, width: int = 780, height: int = 520) -> Tuple[tk.Toplevel, tk.Canvas]:
-    """Создать окно с холстом для диаграммы.
-
-    Parameters
-    ----------
-    root : tk.Widget
-        Родительский виджет.
-    title : str
-        Заголовок окна.
-    width : int, optional
-        Ширина окна (по умолчанию 780).
-    height : int, optional
-        Высота окна (по умолчанию 520).
-
-    Returns
-    -------
-    tuple[tk.Toplevel, tk.Canvas]
-        Окно и холст для рисования.
-    """
     window = tk.Toplevel(root)
     window.title(title)
     window.geometry(f"{width}x{height}")
@@ -50,19 +33,6 @@ def create_chart_window(root: tk.Widget, title: str, width: int = 780, height: i
 
 
 def draw_bar_chart(canvas: tk.Canvas, labels: List[str], values: List[float], title: str) -> None:
-    """Нарисовать столбчатую диаграмму.
-
-    Parameters
-    ----------
-    canvas : tk.Canvas
-        Холст для рисования.
-    labels : list[str]
-        Подписи столбцов.
-    values : list[float]
-        Значения столбцов.
-    title : str
-        Заголовок диаграммы.
-    """
     canvas.delete("all")
     width = int(canvas["width"])
     height = int(canvas["height"])
@@ -112,19 +82,6 @@ def draw_bar_chart(canvas: tk.Canvas, labels: List[str], values: List[float], ti
 
 
 def draw_line_chart(canvas: tk.Canvas, labels: List[str], values: List[float], title: str) -> None:
-    """Нарисовать линейную диаграмму динамики.
-
-    Parameters
-    ----------
-    canvas : tk.Canvas
-        Холст для рисования.
-    labels : list[str]
-        Подписи точек по оси X.
-    values : list[float]
-        Значения точек.
-    title : str
-        Заголовок диаграммы.
-    """
     canvas.delete("all")
     width = int(canvas["width"])
     height = int(canvas["height"])
@@ -169,19 +126,6 @@ def draw_line_chart(canvas: tk.Canvas, labels: List[str], values: List[float], t
 
 
 def draw_pie_chart(canvas: tk.Canvas, labels: List[str], values: List[float], title: str) -> None:
-    """Нарисовать круговую диаграмму долей.
-
-    Parameters
-    ----------
-    canvas : tk.Canvas
-        Холст для рисования.
-    labels : list[str]
-        Категории.
-    values : list[float]
-        Значения категорий.
-    title : str
-        Заголовок диаграммы.
-    """
     canvas.delete("all")
     width = int(canvas["width"])
     height = int(canvas["height"])
@@ -231,19 +175,6 @@ def draw_pie_chart(canvas: tk.Canvas, labels: List[str], values: List[float], ti
 
 
 def draw_customer_graph(canvas: tk.Canvas, graph: Graph, title: str) -> None:
-    """Нарисовать граф связей клиентов.
-
-    Вершины располагаются по кругу, толщина ребра пропорциональна весу.
-
-    Parameters
-    ----------
-    canvas : tk.Canvas
-        Холст для рисования.
-    graph : Graph
-        Граф связей клиентов.
-    title : str
-        Заголовок окна.
-    """
     canvas.delete("all")
     width = int(canvas["width"])
     height = int(canvas["height"])
@@ -289,20 +220,6 @@ def draw_customer_graph(canvas: tk.Canvas, graph: Graph, title: str) -> None:
 
 
 def _ellipsize(text: str, max_chars: int) -> str:
-    """Сократить длинный текст до заданной длины.
-
-    Parameters
-    ----------
-    text : str
-        Исходный текст.
-    max_chars : int
-        Максимальная длина строки.
-
-    Returns
-    -------
-    str
-        Сокращённый текст.
-    """
     if len(text) <= max_chars:
         return text
     return text[: max_chars - 1] + "…"

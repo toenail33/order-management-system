@@ -1,10 +1,4 @@
-"""Работа с базой данных на основе Excel.
-
-Данные хранятся в книге Excel (файл .xlsx) с отдельными листами:
-products, customers, orders, order_items. Модуль отвечает за сохранение
-и загрузку данных между запусками приложения, а также за импорт и
-экспорт в формате CSV.
-"""
+"""Хранение данных в книге Excel и импорт/экспорт CSV."""
 
 from __future__ import annotations
 
@@ -16,7 +10,6 @@ from openpyxl import Workbook, load_workbook
 
 from models import Customer, Order, Product
 
-# Заголовки колонок для каждого листа книги Excel.
 _HEADERS: dict = {
     "products": ["product_id", "name", "price", "category"],
     "customers": ["customer_id", "name", "email", "phone", "city"],
@@ -24,7 +17,6 @@ _HEADERS: dict = {
     "order_items": ["item_id", "order_id", "product_id", "quantity"],
 }
 
-# Название колонки-идентификатора для каждого листа.
 _ID_COLUMNS: dict = {
     "products": "product_id",
     "customers": "customer_id",
@@ -34,14 +26,6 @@ _ID_COLUMNS: dict = {
 
 
 class Database:
-    """Управление базой данных в файле Excel.
-
-    Parameters
-    ----------
-    db_path : str, optional
-        Путь к файлу Excel. По умолчанию "shop.xlsx" в текущей директории.
-    """
-
     def __init__(self, db_path: str = "shop.xlsx") -> None:
         self._db_path = db_path
         self._ensure_workbook()
@@ -49,7 +33,6 @@ class Database:
     # ------------------------------------------------------------------ низкий уровень
 
     def _ensure_workbook(self) -> None:
-        """Открыть или создать книгу Excel со всеми необходимыми листами."""
         if os.path.exists(self._db_path):
             self._workbook = load_workbook(self._db_path)
         else:
@@ -62,20 +45,6 @@ class Database:
         self._save()
 
     def _sheet(self, name: str, create: bool = True):
-        """Получить лист книги Excel по имени.
-
-        Parameters
-        ----------
-        name : str
-            Имя листа.
-        create : bool, optional
-            Создать лист, если он отсутствует (по умолчанию True).
-
-        Returns
-        -------
-        openpyxl.worksheet.worksheet.Worksheet
-            Лист книги.
-        """
         if name in self._workbook.sheetnames:
             return self._workbook[name]
         if create:
@@ -83,22 +52,9 @@ class Database:
         raise ValueError(f"Лист {name} не найден")
 
     def _save(self) -> None:
-        """Сохранить книгу Excel на диск."""
         self._workbook.save(self._db_path)
 
     def _read_all(self, name: str) -> List[dict]:
-        """Прочитать все строки листа в список словарей.
-
-        Parameters
-        ----------
-        name : str
-            Имя листа.
-
-        Returns
-        -------
-        list[dict]
-            Список строк, каждая строка — словарь "колонка: значение".
-        """
         ws = self._sheet(name)
         headers = _HEADERS[name]
         rows = []
@@ -109,15 +65,6 @@ class Database:
         return rows
 
     def _rewrite(self, name: str, rows: List[dict]) -> None:
-        """Полностью перезаписать лист новыми строками.
-
-        Parameters
-        ----------
-        name : str
-            Имя листа.
-        rows : list[dict]
-            Список строк для записи.
-        """
         ws = self._sheet(name)
         ws.delete_rows(1, ws.max_row)
         headers = _HEADERS[name]
@@ -127,18 +74,6 @@ class Database:
         self._save()
 
     def _next_id(self, name: str) -> int:
-        """Вычислить следующий свободный идентификатор.
-
-        Parameters
-        ----------
-        name : str
-            Имя листа.
-
-        Returns
-        -------
-        int
-            Следующий идентификатор.
-        """
         id_column = _ID_COLUMNS[name]
         ids = [
             int(r[id_column])
@@ -150,18 +85,6 @@ class Database:
     # --- Товары ---
 
     def add_product(self, product: Product) -> int:
-        """Добавить товар в базу.
-
-        Parameters
-        ----------
-        product : Product
-            Товар для добавления.
-
-        Returns
-        -------
-        int
-            Идентификатор добавленного товара.
-        """
         rows = self._read_all("products")
         if product.product_id is None or any(
             r["product_id"] == product.product_id for r in rows
@@ -181,13 +104,6 @@ class Database:
         return product.product_id
 
     def update_product(self, product: Product) -> None:
-        """Обновить данные товара в базе.
-
-        Parameters
-        ----------
-        product : Product
-            Товар с обновлёнными данными.
-        """
         rows = self._read_all("products")
         for row in rows:
             if row["product_id"] == product.product_id:
@@ -197,29 +113,10 @@ class Database:
         self._rewrite("products", rows)
 
     def delete_product(self, product_id: int) -> None:
-        """Удалить товар по идентификатору.
-
-        Parameters
-        ----------
-        product_id : int
-            Идентификатор товара.
-        """
         rows = [r for r in self._read_all("products") if r["product_id"] != product_id]
         self._rewrite("products", rows)
 
     def get_product(self, product_id: int) -> Optional[Product]:
-        """Получить товар по идентификатору.
-
-        Parameters
-        ----------
-        product_id : int
-            Идентификатор товара.
-
-        Returns
-        -------
-        Product | None
-            Товар или None, если товар не найден.
-        """
         for row in self._read_all("products"):
             if row["product_id"] == product_id:
                 return Product(
@@ -231,13 +128,6 @@ class Database:
         return None
 
     def get_all_products(self) -> List[Product]:
-        """Получить список всех товаров.
-
-        Returns
-        -------
-        list[Product]
-            Список товаров, отсортированный по названию.
-        """
         rows = sorted(
             self._read_all("products"), key=lambda r: str(r.get("name", ""))
         )
@@ -249,18 +139,6 @@ class Database:
     # --- Клиенты ---
 
     def add_customer(self, customer: Customer) -> int:
-        """Добавить клиента в базу.
-
-        Parameters
-        ----------
-        customer : Customer
-            Клиент для добавления.
-
-        Returns
-        -------
-        int
-            Идентификатор добавленного клиента.
-        """
         rows = self._read_all("customers")
         if customer.customer_id is None or any(
             r["customer_id"] == customer.customer_id for r in rows
@@ -281,13 +159,6 @@ class Database:
         return customer.customer_id
 
     def update_customer(self, customer: Customer) -> None:
-        """Обновить данные клиента в базе.
-
-        Parameters
-        ----------
-        customer : Customer
-            Клиент с обновлёнными данными.
-        """
         rows = self._read_all("customers")
         for row in rows:
             if row["customer_id"] == customer.customer_id:
@@ -298,31 +169,12 @@ class Database:
         self._rewrite("customers", rows)
 
     def delete_customer(self, customer_id: int) -> None:
-        """Удалить клиента по идентификатору.
-
-        Parameters
-        ----------
-        customer_id : int
-            Идентификатор клиента.
-        """
         rows = [
             r for r in self._read_all("customers") if r["customer_id"] != customer_id
         ]
         self._rewrite("customers", rows)
 
     def get_customer(self, customer_id: int) -> Optional[Customer]:
-        """Получить клиента по идентификатору.
-
-        Parameters
-        ----------
-        customer_id : int
-            Идентификатор клиента.
-
-        Returns
-        -------
-        Customer | None
-            Клиент или None, если клиент не найден.
-        """
         for row in self._read_all("customers"):
             if row["customer_id"] == customer_id:
                 return Customer(
@@ -335,13 +187,6 @@ class Database:
         return None
 
     def get_all_customers(self) -> List[Customer]:
-        """Получить список всех клиентов.
-
-        Returns
-        -------
-        list[Customer]
-            Список клиентов, отсортированный по имени.
-        """
         rows = sorted(
             self._read_all("customers"), key=lambda r: str(r.get("name", ""))
         )
@@ -357,18 +202,6 @@ class Database:
         ]
 
     def search_customers(self, query: str) -> List[Customer]:
-        """Поиск клиентов по имени, email, телефону или городу.
-
-        Parameters
-        ----------
-        query : str
-            Строка поиска.
-
-        Returns
-        -------
-        list[Customer]
-            Список найденных клиентов.
-        """
         query_lower = query.strip().lower()
         if not query_lower:
             return self.get_all_customers()
@@ -392,18 +225,6 @@ class Database:
     # --- Заказы ---
 
     def add_order(self, order: Order) -> int:
-        """Добавить заказ в базу.
-
-        Parameters
-        ----------
-        order : Order
-            Заказ для добавления.
-
-        Returns
-        -------
-        int
-            Идентификатор добавленного заказа.
-        """
         order_rows = self._read_all("orders")
         item_rows = self._read_all("order_items")
         if order.order_id is None or any(
@@ -437,13 +258,6 @@ class Database:
         return order.order_id
 
     def delete_order(self, order_id: int) -> None:
-        """Удалить заказ по идентификатору.
-
-        Parameters
-        ----------
-        order_id : int
-            Идентификатор заказа.
-        """
         order_rows = [
             r for r in self._read_all("orders") if r["order_id"] != order_id
         ]
@@ -454,13 +268,6 @@ class Database:
         self._rewrite("order_items", item_rows)
 
     def get_all_orders(self) -> List[Order]:
-        """Получить список всех заказов.
-
-        Returns
-        -------
-        list[Order]
-            Список заказов.
-        """
         products = {p.product_id: p for p in self.get_all_products()}
         customers = {c.customer_id: c for c in self.get_all_customers()}
 
